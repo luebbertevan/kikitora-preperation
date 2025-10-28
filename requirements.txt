@@ -1,0 +1,23 @@
+# Core scientific stack
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+matplotlib>=3.8
+
+# Geometry, transforms, and mesh/GLB tooling
+trimesh>=4.4
+pygltflib>=1.16
+transforms3d>=0.4.1
+
+# Utilities
+tqdm>=4.66
+ipython>=8.18,<8.25
+jupyter>=1.0
+ipykernel>=6.29
+
+# Optional: Blender Python API (install via pip if using standalone bpy)
+# bpy>=4.2.0
+
+# Optional: Visualization helpers
+# open3d>=0.18
+# opencv-python>=4.9
