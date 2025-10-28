@@ -21,7 +21,15 @@ def load_data():
     tom = np.load('tom_animation.npz')
     alex = np.load('alex_skeleton.npz')
     print("tom", tom.keys())
+    print("tom rotations", tom["rotations"])
+    print("tom positions", tom["positions"].shape)
+    print("tom bone lengths", tom["bone_lengths"])
+    print("tom joint names", tom["joint_names"])
+    print("tom frame0 pose", tom["frame0_pose"])
     print("alex", alex.keys())
+    print("alex bone lengths", alex["bone_lengths"])
+    print("alex joint names", alex["joint_names"])
+    print("alex frame0 pose", alex["frame0_pose"])
     return tom, alex
 
 
@@ -36,13 +44,25 @@ def forward_kinematics(rotations, bone_lengths):
     Returns:
         positions: (T, 3, 3) 3D positions for [shoulder, elbow, wrist]
     """
-    # TODO 2: Implement FK
-    # - World rotation at shoulder = shoulder_rot
-    # - World rotation at elbow = shoulder_rot * elbow_rot
-    # - Position elbow = shoulder_pos + shoulder_rot @ [bone0, 0, 0]
-    # - Position wrist = elbow_pos + (shoulder_rot * elbow_rot) @ [bone1, 0, 0]
-    # Hint: Use R.from_quat() and apply() method
-    pass
+    T = rotations.shape[0]
+    positions = np.zeros((T, 3, 3))
+    
+    for t in range(T):
+        # Shoulder is at origin (0, 0, 0)
+        positions[t, 0] = np.array([0, 0, 0])
+        
+        # Elbow position = shoulder + shoulder_rot @ [bone0, 0, 0]
+        shoulder_rot = R.from_quat(rotations[t, 0])
+        bone0_vec = np.array([bone_lengths[0], 0, 0])
+        positions[t, 1] = positions[t, 0] + shoulder_rot.apply(bone0_vec)
+        
+        # Wrist position = elbow + (shoulder_rot * elbow_rot) @ [bone1, 0, 0]
+        elbow_rot = R.from_quat(rotations[t, 1])
+        composite_rot = shoulder_rot * elbow_rot  # Compose rotations
+        bone1_vec = np.array([bone_lengths[1], 0, 0])
+        positions[t, 2] = positions[t, 1] + composite_rot.apply(bone1_vec)
+    
+    return positions
 
 
 def compute_apose_alignment(vec_frame0, target_apose_dir):
